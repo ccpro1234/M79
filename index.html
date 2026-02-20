@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Meta Pattern Engine • Premium Edition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#05070f;
+ --panel:rgba(15,23,42,.75);
+ --glass:rgba(255,255,255,.04);
+ --line:rgba(255,255,255,.08);
+ --gold:#facc15;
+ --blue:#3b82f6;
+ --red:#ef4444;
+ --green:#22c55e;
+ --orange:#fb923c;
+}
+
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at top,#0b1224 0%,#05070f 70%);
+ color:#e5e7eb;
+ font-family:'Kanit',sans-serif;
+}
+
+/* LOGIN */
+.login-screen{
+ position:fixed; inset:0;
+ display:flex; align-items:center; justify-content:center;
+ background:radial-gradient(circle at top,#0b1224 0%,#05070f 70%);
+ z-index:9999;
+}
+.login-box{
+ width:380px; padding:40px;
+ border-radius:20px;
+ background:rgba(15,23,42,.85);
+ border:1px solid rgba(255,255,255,.08);
+ box-shadow:0 20px 60px rgba(0,0,0,.7);
+ text-align:center;
+}
+.login-box h2{color:var(--gold)}
+.login-box input{
+ width:100%; padding:14px; margin-bottom:18px;
+ border-radius:12px;
+ border:1px solid rgba(255,255,255,.1);
+ background:#0f172a; color:#fff;
+}
+.login-box button{
+ width:100%; padding:14px;
+ border-radius:12px; border:none;
+ background:linear-gradient(135deg,#2563eb,#1e40af);
+ color:#fff; font-weight:700;
+ cursor:pointer;
+}
+.login-error{color:#ef4444;display:none;margin-top:10px}
+
+/* APP */
+.container{max-width:1600px;margin:auto;padding:30px;display:none}
+
+.expire-bar{
+ background:rgba(250,204,21,.1);
+ border:1px solid rgba(250,204,21,.3);
+ padding:14px;
+ border-radius:14px;
+ margin-bottom:20px;
+ text-align:center;
+ font-weight:700;
+ color:var(--gold);
+}
+
+.panel{
+ background:var(--panel);
+ backdrop-filter:blur(12px);
+ border:1px solid var(--line);
+ border-radius:22px;
+ padding:22px;
+ margin-bottom:24px;
+ box-shadow:0 10px 40px rgba(0,0,0,.6);
+}
+
+button{
+ padding:14px 22px;
+ border-radius:14px;
+ border:1px solid rgba(255,255,255,.1);
+ font-weight:700;
+ cursor:pointer;
+ color:#fff;
+}
+.p{background:linear-gradient(135deg,#2563eb,#1e40af)}
+.b{background:linear-gradient(135deg,#dc2626,#7f1d1d)}
+.t{background:linear-gradient(135deg,#16a34a,#065f46)}
+.u{background:#374151}
+.c{background:#000;border:1px solid #64748b}
+
+.counter{display:flex;gap:40px;font-weight:600}
+.counter span{color:var(--gold);margin-left:6px}
+
+.beadroad{
+ display:grid;
+ grid-auto-flow:column;
+ grid-template-rows:repeat(6,32px);
+ grid-auto-columns:32px;
+}
+.bead{
+ width:32px;height:32px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-weight:700;font-size:14px;
+}
+.B{background:var(--red)}
+.P{background:var(--blue)}
+.T{background:var(--green)}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:center}
+th{background:var(--glass);color:#94a3b8}
+
+.resultRow{
+ display:grid;
+ grid-template-columns:repeat(15,22px);
+ gap:4px;
+ justify-content:center;
+}
+.ok{background:var(--green);color:#000;border-radius:5px}
+.no{background:var(--red);color:#fff;border-radius:5px}
+
+.high{background:rgba(34,197,94,.1)}
+.mode-direct{color:var(--blue);font-weight:700}
+.bet-info{color:var(--gold);font-weight:700}
+
+@keyframes blink{
+ 0%,100%{transform:scale(1.5);opacity:1}
+ 50%{opacity:.25}
+}
+
+.blink{
+ animation:blink 1s infinite;
+ text-shadow:0 0 14px rgba(250,204,21,.9);
+}
+
+
+.lock-screen{
+ position:fixed; inset:0;
+ background:#000;
+ display:flex; align-items:center; justify-content:center;
+ color:#fff; font-size:22px; font-weight:700;
+ z-index:10000;
+ display:none;
+}
+
+/* ===== MARQUEE TITLE ===== */
+.marquee-box{
+ overflow:hidden;
+ white-space:nowrap;
+ width:100%;
+ margin-bottom:15px;
+}
+
+.marquee-text{
+ display:inline-block;
+ padding-left:100%;
+ animation: slideLeft 12s linear infinite;
+ font-weight:800;
+ color:#fff200;
+
+ text-shadow: 0 0 8px #fff200,
+              0 0 20px #fff200,
+              0 0 40px #ffcc00,
+              0 0 80px #ffcc00,
+              0 0 120px #ff9900;
+}
+
+
+@keyframes slideLeft{
+ 0%   { transform: translateX(0); }
+ 100% { transform: translateX(-100%); }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="lock-screen" id="lockScreen">
+ โปรแกรมหมดอายุแล้ว<br>
+ กรุณาติดต่อผู้พัฒนา
+</div>
+
+<div class="login-screen" id="loginScreen">
+ <div class="login-box">
+  <h2>LOGIN SYSTEM</h2>
+  <input type="text" id="user" placeholder="Username">
+  <input type="password" id="pass" placeholder="Password">
+  <button onclick="login()">เข้าสู่ระบบ</button>
+  <div class="login-error" id="error">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+ </div>
+</div>
+
+<div class="container" id="app">
+
+<div class="expire-bar">
+ วันหมดอายุ : 22 กุมภาพันธ์ พ.ศ. 2569
+</div>
+
+<div class="marquee-box">
+  <h7 class="marquee-text">
+ วิเคราะห์เค้าไพ่ V.1.3 By อ.Maxma เพิ่ม เค้า สลับกำแพงสั้น
+
+  </h7>
+</div>
+
+
+
+<div class="panel">
+<button class="p" onclick="add('P')">PLAYER</button>
+<button class="b" onclick="add('B')">BANKER</button>
+<button class="t" onclick="add('T')">TIE</button>
+<button class="u" onclick="undo()">UNDO</button>
+<button class="c" onclick="clearAll()">CLEAR</button>
+</div>
+
+<div class="panel counter">
+<div>P <span id="cp">0</span></div>
+<div>B <span id="cb">0</span></div>
+<div>T <span id="ct">0</span></div>
+<div>TOTAL <span id="ctt">0</span></div>
+</div>
+
+<div class="panel">
+<h6>BEAD ROAD</h6>
+<div id="beadroad" class="beadroad"></div>
+</div>
+
+<div class="panel">
+<table>
+<thead>
+<tr>
+<th>สายเค้า</th>
+<th>ตัวแทง</th>
+<th>%</th>
+<th>โหมด / คำสั่งแทง</th>
+<th>ผล</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+/* ===== EXPIRE SYSTEM ===== */
+const expireDate = new Date("2026-02-22T23:59:59")
+
+if(new Date() > expireDate){
+ document.getElementById("lockScreen").style.display="flex"
+}
+
+/* ===== LOGIN ===== */
+function login(){
+ if(new Date() > expireDate){
+   document.getElementById("lockScreen").style.display="flex"
+   return
+ }
+ let u=user.value
+ let p=pass.value
+ if(u==="1234" && p==="1234"){
+  loginScreen.style.display="none"
+  app.style.display="block"
+ }else{
+  error.style.display="block"
+ }
+}
+
+/* ===== ORIGINAL LOGIC 100% ===== */
+
+let history=[]
+let count={P:0,B:0,T:0}
+
+
+const patterns=[
+"ตามยาว","ตัดยาว","ปิงปอง","ปิงปอง Confirm","2 ตัด 1","3 ตัด 3",
+"3-1-3","สลับกำแพงสั้น","มังกร","หลอกมังกร","สลับคู่","ผสม / NA",
+"2 ตัด 2 ชนกำแพง","2 ตัด 2 ต่อเนื่อง"
+]
+
+
+
+let data=patterns.map(()=>({pick:null,results:[]}))
+
+function nonTie(){return history.filter(x=>x!=='T')}
+function flip(x){return x==='B'?'P':'B'}
+
+function runCount(){
+ let h=nonTie()
+ if(!h.length) return {side:null,len:0}
+ let side=h[h.length-1],len=1
+ for(let i=h.length-2;i>=0;i--){
+  if(h[i]===side) len++; else break
+ }
+ return {side,len}
+}
+
+function decide(name){
+ let run=runCount()
+ let h=nonTie()
+ switch(name){
+  case "ตามยาว": return run.len>=2?run.side:null
+  case "ตัดยาว": return run.len>=3?flip(run.side):null
+  case "ปิงปอง":
+    if(h.length>=2 && h[h.length-1]!==h[h.length-2])
+      return h[h.length-2]
+    return null
+
+case "ปิงปอง Confirm":
+
+  if(h.length >= 4){
+
+    let last4 = h.slice(-4).join("")
+
+    // BPBP หรือ PBPB
+    if(last4 === "BPBP"){
+      return "B"
+    }
+
+    if(last4 === "PBPB"){
+      return "P"
+    }
+  }
+
+  return null
+
+
+  case "2 ตัด 1": return run.len===2?flip(run.side):null
+  case "3 ตัด 3": return run.len===3?flip(run.side):null
+  case "3-1-3":
+  if(h.length >= 5){
+    let last5 = h.slice(-5)
+
+    // AAA B A  หรือ  BBB P B
+    if(
+      last5[0]===last5[1] &&
+      last5[1]===last5[2] &&
+      last5[3]!==last5[2] &&
+      last5[4]===last5[2]
+    ){
+      return last5[2]
+    }
+  }
+  return null
+
+
+case "สลับกำแพงสั้น":
+
+  if(h.length >= 5){
+
+    let last5 = h.slice(-5)
+
+    // รูปแบบ AB BA B  หรือ  BA AB A
+    if(
+      last5[0] !== last5[1] &&
+      last5[1] === last5[2] &&
+      last5[2] !== last5[3] &&
+      last5[3] === last5[4]
+    ){
+      // แทงสวนตัวล่าสุด
+      return flip(last5[4])
+    }
+
+    // ถ้า run ไม่เกิน 2 ตลอด
+    let maxRun = 1
+    let run = 1
+    for(let i=1;i<h.length;i++){
+      if(h[i]===h[i-1]){
+        run++
+        maxRun=Math.max(maxRun,run)
+      }else{
+        run=1
+      }
+    }
+
+    if(maxRun<=2){
+      // เล่นสวนตัวล่าสุด
+      return flip(h[h.length-1])
+    }
+  }
+
+  return null
+
+
+  case "มังกร": return run.len>=4?run.side:null
+  case "หลอกมังกร": return run.len>=5?flip(run.side):null
+  case "สลับคู่":
+  if(h.length >= 4){
+    let last4 = h.slice(-4)
+
+    if(
+      last4[0]===last4[1] &&
+      last4[2]===last4[3] &&
+      last4[0]!==last4[2]
+    ){
+      return flip(last4[3])
+    }
+  }
+  return null
+
+case "ผสม / NA":
+
+  if(h.length < 5) return null
+
+  let last5 = h.slice(-5).join("")
+
+  // BBPPB  หรือ  PPBBP
+  if(last5 === "BBPPB") return "B"
+  if(last5 === "PPBBP") return "P"
+
+  // BBPPP  หรือ  PPBBB  (เริ่มมังกร)
+  if(last5 === "BBPPP") return "P"
+  if(last5 === "PPBBB") return "B"
+
+  return null
+
+
+case "2 ตัด 2 ชนกำแพง":
+  if(h.length >= 4){
+    let last4 = h.slice(-4)
+
+    if(
+      last4[0]===last4[1] &&
+      last4[2]===last4[3] &&
+      last4[0]!==last4[2]
+    ){
+      // แทงตาม 2 ตัวหลัง
+      return last4[3]
+    }
+  }
+  return null
+
+case "2 ตัด 2 ต่อเนื่อง":
+  if(h.length >= 6){
+
+    let last6 = h.slice(-6)
+
+    let a = last6[0]
+    let b = last6[2]
+    let c = last6[4]
+
+    // โครงสร้างแบบ AA BB AA หรือ BB AA BB
+    if(
+      last6[0]===last6[1] &&
+      last6[2]===last6[3] &&
+      last6[4]===last6[5] &&
+      a !== b &&
+      a === c
+    ){
+      // แทงตาม 2 ตัวล่าสุด
+      return last6[5]
+    }
+  }
+  return null
+
+
+  default:return null
+ }
+}
+
+function add(x){
+ history.push(x)
+ count[x]++
+ if(x!=='T'){
+  data.forEach((d,i)=>{
+    if(d.pick) d.results.push(x===d.pick)
+    d.pick=decide(patterns[i])
+  })
+ }
+ render()
+}
+
+function undo(){
+ if(!history.length) return
+ let x=history.pop()
+ count[x]--
+ if(x!=='T') data.forEach(d=>d.results.pop())
+ render()
+}
+
+function clearAll(){
+ history=[]
+ count={P:0,B:0,T:0}
+ data=patterns.map(()=>({pick:null,results:[]}))
+ render()
+}
+
+
+
+
+function render(){
+ cp.innerText=count.P
+ cb.innerText=count.B
+ ct.innerText=count.T
+ ctt.innerText=history.length
+ beadroad.innerHTML=""
+ history.forEach(x=>{
+  let d=document.createElement("div")
+  d.className="bead "+x
+  d.innerText=x
+  beadroad.appendChild(d)
+ })
+ renderTable()
+}
+
+function renderTable(){
+ table.innerHTML=""
+
+ let rows=data.map((d,i)=>{
+  let win=d.results.filter(v=>v).length
+  let total=d.results.length
+
+  let direct=total?Math.round(win/total*100):0
+  let reverse=total?100-direct:0
+
+  let effective=Math.max(direct,reverse)
+  let mode=direct>=reverse?"direct":"reverse"
+
+  if(d.pick===null) effective=-1
+
+  return {
+   i,
+   pick:d.pick,
+   results:d.results,
+   effective,
+   mode
+  }
+ })
+
+ // ===== เลือก % สูงสุด =====
+ let blinkRow=rows
+   .filter(r=>r.effective>=0)
+   .sort((a,b)=>b.effective-a.effective)[0]
+
+ rows.forEach(r=>{
+
+  let tr=document.createElement("tr")
+
+  let isBlink=blinkRow&&blinkRow.i===r.i
+  if(isBlink) tr.classList.add("high")
+
+  let betSide = r.pick
+    ? (r.mode==="direct"?r.pick:flip(r.pick))
+    : "NA"
+
+  let row=document.createElement("div")
+  row.className="resultRow"
+
+  r.results.slice(-15).forEach(v=>{
+    let d=document.createElement("div")
+    d.className=v?"ok":"no"
+    d.innerText=v?"✔":"✖"
+    row.appendChild(d)
+  })
+
+  tr.innerHTML=`
+   <td>${patterns[r.i]}</td>
+
+   <td class="${isBlink?'blink':''}">
+     ${r.pick||"NA"}
+   </td>
+
+   <td class="${isBlink?'blink':''}">
+     ${r.effective>=0?r.effective+"%":"0%"}
+   </td>
+
+   <td class="${isBlink?'blink':''}">
+     <div class="${r.mode==='direct'?'mode-direct':'mode-reverse'}">
+       ${r.mode==="direct"?"เล่นตรง":"เล่นสวน"}
+     </div>
+     <div class="bet-info">
+       แทง ${betSide}
+     </div>
+   </td>
+
+   <td></td>
+  `
+
+  tr.children[4].appendChild(row)
+  table.appendChild(tr)
+
+ })
+}
+
+
+   
+ 
+render()
+</script>
+</body>
+</html>
